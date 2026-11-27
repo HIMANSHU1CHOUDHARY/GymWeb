@@ -1,0 +1,66 @@
+
+:root {
+    --text: #6b6375;
+    --text-h: #08060d;
+    --bg: #ffffff;
+    --border: #e5e4e7;
+
+    font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+
+    color: var(--text);
+    background: var(--bg);
+    color-scheme: light;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    min-width: 320px;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    overflow-x: hidden;
+}
+
+#root {
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    border: none;
+}
+
+h1,
+h2 {
+    font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+    color: var(--text-h);
+}
+
+p {
+    margin: 0;
+}
+
+code {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 15px;
+    line-height: 135%;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: #f4f3ec;
+    color: var(--text-h);
+}
