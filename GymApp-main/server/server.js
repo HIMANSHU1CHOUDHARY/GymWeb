@@ -1,4 +1,6 @@
+const dns =require("node:dns");
 
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
 const app = require('./src/app/app');
 const connectDb = require('./src/config/db');
 const membershipExpiryCron = require('./src/config/membershipCron');
