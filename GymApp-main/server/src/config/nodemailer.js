@@ -1,17 +1,26 @@
 
 const sendWelcomeEmail = async (userEmail, userName) => {
     try {
-        const response = await fetch('https://api.resend.com/emails', {
+        const response = await fetch('https://api.brevo.com/v3/smtp/email', {
             method: 'POST',
             headers: {
-                'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
-                'Content-Type': 'application/json'
+                'api-key': process.env.BREVO_API_KEY,
+                'Content-Type': 'application/json',
+                'accept': 'application/json'
             },
             body: JSON.stringify({
-                from: process.env.RESEND_FROM_EMAIL || 'GymApp <onboarding@resend.dev>',
-                to: ["techbro3333@gmail.com"],
+                sender: {
+                    name: process.env.BREVO_FROM_NAME || 'GymWeb',
+                    email: process.env.BREVO_FROM_EMAIL
+                },
+                to: [
+                    {
+                        email: userEmail,
+                        name: userName
+                    }
+                ],
                 subject: 'Welcome to GymApp!',
-                html: `
+                htmlContent: `
                     <h2>Welcome to GymApp, ${userName}!</h2>
                     <p>Your account has been registered successfully.</p>
                     <p>Thank you for joining us.</p>
@@ -28,12 +37,12 @@ const sendWelcomeEmail = async (userEmail, userName) => {
             );
         }
 
-        console.log('Resend accepted welcome email:', result.id);
+        console.log('Brevo accepted welcome email:', result.messageId);
 
         return result;
 
     } catch (error) {
-        console.error('Resend Email Error:', error.message);
+        console.error('Brevo Email Error:', error.message);
         throw error;
     }
 };
@@ -41,4 +50,3 @@ const sendWelcomeEmail = async (userEmail, userName) => {
 module.exports = {
     sendWelcomeEmail
 };
-
