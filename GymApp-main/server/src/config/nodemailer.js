@@ -9,7 +9,7 @@ const sendWelcomeEmail = async (userEmail, userName) => {
             },
             body: JSON.stringify({
                 from: process.env.RESEND_FROM_EMAIL || 'GymApp <onboarding@resend.dev>',
-                to: [userEmail],
+                to: ["jaathimanshu988@gmail.com"],
                 subject: 'Welcome to GymApp!',
                 html: `
                     <h2>Welcome to GymApp, ${userName}!</h2>
