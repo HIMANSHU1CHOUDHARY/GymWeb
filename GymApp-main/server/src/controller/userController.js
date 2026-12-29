@@ -54,9 +54,16 @@ const userRegister = async (req, res) => {
         const normalizedEmail = email.toLowerCase().trim();
 
         // Check whether user already exists
-        const EmailExists = await userModel.findOne({
+      const EmailExists = await userModel.aggregate([
+    {
+        $match: {
             email: normalizedEmail
-        });
+        }
+    },
+    {
+        $limit: 1
+    }
+]);
 
         if (EmailExists) {
             return res.status(409).json({
