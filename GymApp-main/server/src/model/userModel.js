@@ -30,7 +30,7 @@ const userSchema=new mongoose.Schema({
     membershipStatus: {
         type: String,
         enum: ['Active', 'Inactive', 'Expired'],
-        default: 'Active'
+        default: 'Inactive'
     },
     membershipStartDate: {
         type: Date,

@@ -17,18 +17,18 @@ const paymentSchema = new mongoose.Schema({
     },
     razorpayPaymentId: {
         type: String,
-        required: true,
-        unique: true
+         unique: true,
+         sparse: true
     },
     amount: {
         type: Number,
         required: true
     },
-    status: {
-        type: String,
-        enum: ['Success', 'Failed'],
-        default: 'Success'
-    }
+   status: {
+    type: String,
+    enum: ['Created', 'Success', 'Failed'],
+    default: 'Created'
+}
 }, { timestamps: true });
 
 const paymentModel = mongoose.model('payments', paymentSchema);

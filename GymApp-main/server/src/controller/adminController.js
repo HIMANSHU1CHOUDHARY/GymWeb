@@ -747,7 +747,8 @@ const changeAdminPassword = async (req, res) => {
 
         admin.password = await bcrypt.hash(newPassword, 12);
 
-        // Invalidate all previously issued access tokens
+        // Invalidate all previously issued access tokens  
+        
         admin.tokenVersion = (admin.tokenVersion ?? 0) + 1;
 
         // Revoke existing refresh token
