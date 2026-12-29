@@ -33,10 +33,27 @@ const cookieOptions = {
 
 const userRegister = async (req, res) => {
     try {
-        const { firstName, lastName, email, password, mobileNo } = req.body;
+        console.log("USER REGISTER API HIT");
 
+        const {
+            firstName,
+            lastName,
+            email,
+            password,
+            mobileNo
+        } = req.body;
+
+        console.log("Registration request received:", {
+            firstName,
+            lastName,
+            email,
+            mobileNo
+        });
+
+        // Normalize email
         const normalizedEmail = email.toLowerCase().trim();
 
+        // Check whether user already exists
         const EmailExists = await userModel.findOne({
             email: normalizedEmail
         });
@@ -47,8 +64,10 @@ const userRegister = async (req, res) => {
             });
         }
 
+        // Hash password
         const passwordHash = await bcrypt.hash(password, 12);
 
+        // Create user
         const users = await userModel.create({
             firstName,
             lastName,
@@ -57,20 +76,35 @@ const userRegister = async (req, res) => {
             mobileNo
         });
 
+        console.log("USER CREATED:", users.email);
+
+        // Generate tokens
         const { accessToken, refreshToken } = generateTokens(users._id);
 
         users.refreshToken = refreshToken;
         await users.save();
 
+        // Set refresh token cookie
         res.cookie('UserRefreshToken', refreshToken, cookieOptions);
 
+        // Send welcome email
         try {
             const userName = `${users.firstName} ${users.lastName}`;
-            await sendWelcomeEmail(users.email, userName);
+
+            console.log("ATTEMPTING TO SEND WELCOME EMAIL:", users.email);
+
+            const emailInfo = await sendWelcomeEmail(
+                users.email,
+                userName
+            );
+
+            console.log("WELCOME EMAIL SENT SUCCESSFULLY:", emailInfo);
+
         } catch (emailError) {
-            console.log("Welcome Email Error:", emailError.message);
+            console.error("WELCOME EMAIL ERROR:", emailError);
         }
 
+        // Registration response
         return res.status(201).json({
             message: "User registered successfully",
             data: {
@@ -79,6 +113,9 @@ const userRegister = async (req, res) => {
         });
 
     } catch (err) {
+
+        console.error("USER REGISTRATION ERROR:", err);
+
         if (err.code === 11000) {
             return res.status(409).json({
                 message: "Email or Mobile Number already exists"
@@ -131,7 +168,8 @@ const userLogin = async (req, res) => {
         return res.status(200).json({
             message: "Login Successfully",
             data: {
-                accessToken
+                accessToken,
+                status:users.s
             }
         });
 
@@ -385,7 +423,11 @@ const getUserProfile = async (req, res) => {
 
         return res.status(200).json({
             message: "User Profile Fetched Successfully",
-            data: users
+            data:{
+                firstName:users.name,
+                email:users.email,
+                mobileNo:users.mobileNo
+            }
         });
 
     } catch (err) {
@@ -462,7 +504,6 @@ const getCurrentMembership = async (req, res) => {
 const purchaseMembership = async (req, res) => {
     try {
         const { planId } = req.body;
-
         const plan = await membershipPlanModel.findById(planId);
 
         if (!plan || !plan.isActive) {
@@ -482,24 +523,32 @@ const purchaseMembership = async (req, res) => {
                 planId: plan._id.toString()
             }
         });
+ const payment = await paymentModel.create({
+  userId: req.user._id,
+  planId: plan._id,
+  razorpayOrderId: order.id,
+  amount: order.amount,
+  status: "Created"
+});
 
-        return res.status(201).json({
-            message: "Payment Order Created Successfully",
-            data: {
-                orderId: order.id,
-                amount: order.amount,
-                currency: order.currency,
-                keyId: process.env.RAZORPAY_KEY_ID,
-                plan: {
-                    id: plan._id,
-                    name: plan.planName,
-                    durationDays: plan.durationDays,
-                    price: plan.price
-                }
-            }
-        });
+    return res.status(201).json({
+    message: "Payment Order Created Successfully",
+    data: {
+        orderId: order.id,
+        amount: order.amount,
+        currency: order.currency,
+        keyId: config.RAZORPAY_KEY_ID,
+        plan: {
+            id: plan._id,
+            name: plan.planName,
+            durationDays: plan.durationDays,
+            price: plan.price
+        }
+    }
+});
 
     } catch (err) {
+        console.log("payment",err)
         return res.status(500).json({
             message: err.message
         });
