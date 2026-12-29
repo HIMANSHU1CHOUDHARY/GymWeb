@@ -7,7 +7,7 @@ const crypto = require('crypto');
 const razorpay = require('../config/razorpay');
 const membershipPlanModel = require('../model/membershipPlanModel');
 const paymentModel = require('../model/paymentModel');
-const { transporter, sendWelcomeEmail } = require('../config/nodemailer');
+const {  sendWelcomeEmail } = require('../config/nodemailer');
 
 const generateTokens = (userId) => {
     const accessToken = jwt.sign(
