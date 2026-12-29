@@ -1,34 +1,44 @@
 
-const nodemailer = require('nodemailer');
-const config = require('./config');
-
-const transporter = nodemailer.createTransport({
-    service: 'gmail',
-    auth: {
-        user: config.EMAIL_USER,
-        pass: config.EMAIL_PASS
-    }
-});
-
 const sendWelcomeEmail = async (userEmail, userName) => {
-    await transporter.sendMail({
-        from: config.EMAIL_USER,
-        to: userEmail,
-        subject: 'Welcome to GymApp!',
-        text: `Hello ${userName},
+    try {
+        const response = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                from: process.env.RESEND_FROM_EMAIL || 'GymApp <onboarding@resend.dev>',
+                to: [userEmail],
+                subject: 'Welcome to GymApp!',
+                html: `
+                    <h2>Welcome to GymApp, ${userName}!</h2>
+                    <p>Your account has been registered successfully.</p>
+                    <p>Thank you for joining us.</p>
+                    <p>Regards,<br>GymApp Team</p>
+                `
+            })
+        });
 
-Welcome to GymApp!
+        const result = await response.json();
 
-Your account has been registered successfully.
+        if (!response.ok) {
+            throw new Error(
+                result.message || JSON.stringify(result)
+            );
+        }
 
-Thank you for joining us.
+        console.log('Resend accepted welcome email:', result.id);
 
-Regards,
-GymApp Team`
-    });
+        return result;
+
+    } catch (error) {
+        console.error('Resend Email Error:', error.message);
+        throw error;
+    }
 };
 
 module.exports = {
-    transporter,
     sendWelcomeEmail
 };
+
