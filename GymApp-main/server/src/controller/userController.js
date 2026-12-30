@@ -424,7 +424,8 @@ const getUserProfile = async (req, res) => {
         return res.status(200).json({
             message: "User Profile Fetched Successfully",
             data:{
-                firstName:users.name,
+                firstName:users.firstName,
+                lastName:users.lastName,
                 email:users.email,
                 mobileNo:users.mobileNo
             }
